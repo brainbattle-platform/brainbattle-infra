@@ -15,6 +15,11 @@ services:
       - "5433:5432"
     networks:
       - brainbattle-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   core-db:
     image: postgres:16
@@ -86,9 +91,9 @@ services:
       - BASE_URL=http://auth:3000
     depends_on:
       auth-db:
-        condition: service_started
+        condition: service_healthy
     ports:
-      - "4001:3000"       # external:internal
+      - "4001:3000"       # external:internal (auth service)
     networks:
       - brainbattle-net
 
@@ -133,6 +138,54 @@ services:
     networks:
       - brainbattle-net
 
+  # ==================== DOU SERVICE (Learning) ====================
+  dou-db:
+    image: postgres:16
+    container_name: dou-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: brainbattle_dou
+    volumes:
+      - dou_pgdata:/var/lib/postgresql/data
+    ports:
+      - "5436:5432"
+    networks:
+      - brainbattle-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  dou-service:
+    build:
+      context: ../brainbattle-dou
+      dockerfile: Dockerfile
+    container_name: dou-service
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@dou-db:5432/brainbattle_dou
+      - PORT=3001
+      - MINIO_ENDPOINT=bb-minio
+      - MINIO_PORT=9000
+      - MINIO_USE_SSL=false
+      - MINIO_ACCESS_KEY=minio-root
+      - MINIO_SECRET_KEY=minio-root-secret
+      - MINIO_BUCKET_NAME=bb-learning
+      - MINIO_REGION=us-east-1
+      - PUBLIC_BASE_URL=http://dou-service:3001
+    depends_on:
+      dou-db:
+        condition: service_healthy
+      bb-minio:
+        condition: service_started
+    ports:
+      - "4003:3001"       # external:internal (dou service)
+    networks:
+      - brainbattle-net
+
 
 # ==================== NETWORK & VOLUMES ====================
 networks:
@@ -143,5 +196,6 @@ volumes:
   minio_data:
   msg_pgdata:
   core_pgdata:
+  dou_pgdata:
 
 
