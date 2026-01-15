@@ -1,20 +1,20 @@
 version: "3.9"
 services:
   # ==================== DATABASES ====================
-  # auth-db:
-  #   image: postgres:16
-  #   container_name: auth-db
-  #   restart: always
-  #   environment:
-  #     POSTGRES_USER: postgres
-  #     POSTGRES_PASSWORD: postgres
-  #     POSTGRES_DB: brainbattle_auth
-  #   volumes:
-  #     - auth_pgdata:/var/lib/postgresql/data
-  #   ports:
-  #     - "5433:5432"
-  #   networks:
-  #     - brainbattle-net
+  auth-db:
+    image: postgres:16
+    container_name: auth-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: brainbattle_auth
+    volumes:
+      - auth_pgdata:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - brainbattle-net
 
   core-db:
     image: postgres:16
@@ -136,7 +136,7 @@ networks:
   brainbattle-net:
     driver: bridge
 volumes:
-  # auth_pgdata:
+  auth_pgdata:
   minio_data:
   msg_pgdata:
   core_pgdata:
