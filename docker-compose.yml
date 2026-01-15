@@ -74,20 +74,23 @@ services:
       - brainbattle-net
 
   # ==================== AUTH SERVICE ====================
-  # auth:
-  #   build:
-  #     context: ../brainbattle-auth
-  #     dockerfile: Dockerfile
-  #   container_name: auth
-  #   restart: always
-  #   env_file:
-  #     - ../brainbattle-auth/.env
-  #   depends_on:
-  #     - auth-db
-  #   ports:
-  #     - "4001:3000"       # external:internal
-  #   networks:
-  #     - brainbattle-net
+  auth:
+    build:
+      context: ../brainbattle-auth
+      dockerfile: Dockerfile
+    container_name: auth
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@auth-db:5432/brainbattle_auth
+      - PORT=3000
+      - BASE_URL=http://auth:3000
+    depends_on:
+      auth-db:
+        condition: service_started
+    ports:
+      - "4001:3000"       # external:internal
+    networks:
+      - brainbattle-net
 
   # ==================== CORE SERVICE ====================
   core:
